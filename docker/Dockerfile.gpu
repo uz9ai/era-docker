@@ -1,5 +1,5 @@
 # v5prod training image (the lead 30 Nov). PREPARE ONLY: NOT BUILT, NOT PUSHED, NO AWS CALL. Based on the 28 Nov X13 recipe ($V5_NOTES/Exp/v5-growth/launch).
-# Pins = the v5prod gate venv on jobhost (requirements-pinned.txt: torch 2.14.1+cu130, triton 3.8.0, flash-linear-attention / fla-core 0.6.0, liger-kernel 0.8.5, pyarrow 26.0.1).
+# Pins = the v5prod gate venv on jobhost (requirements-gpu.txt: torch 2.14.1+cu130, triton 3.8.0, flash-linear-attention / fla-core 0.6.0, liger-kernel 0.8.5, pyarrow 26.0.1).
 # No hostnames, account ids, registry names or keys in this file, its args or its layers. Host: NVIDIA driver >= 580 (CUDA 13.0 runtime) + nvidia-container-toolkit.
 # CHECK AT BUILD: the base tag below (CUDA 13.0 + cuDNN, Ubuntu 24.04) must exist; pin its digest after the first pull.
 FROM nvidia/cuda:13.0.1-cudnn-devel-ubuntu24.04
@@ -17,9 +17,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ARG S5CMD_VERSION=2.2.2
 RUN curl -fsSL https://github.com/peak/s5cmd/releases/download/v${S5CMD_VERSION}/s5cmd_${S5CMD_VERSION}_Linux-64bit.tar.gz | tar -xz -C /usr/local/bin s5cmd
 RUN python3.12 -m venv /opt/venv
-COPY requirements-pinned.txt /tmp/requirements-pinned.txt
+COPY requirements-gpu.txt /tmp/requirements-gpu.txt
 RUN pip install -U pip wheel \
- && pip install -r /tmp/requirements-pinned.txt --extra-index-url ${TORCH_INDEX} \
+ && pip install -r /tmp/requirements-gpu.txt --extra-index-url ${TORCH_INDEX} \
  && pip install pytest==9.2.0
 
 # v5prod tree at the path its gates expect ($V5_ROOT with HOME=/root), and the venv at the path tests/run_cpu_gates.sh calls ($V5_BENCH/.venv-fresh/bin/python)
